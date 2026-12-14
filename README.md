@@ -116,5 +116,11 @@ ps -A | grep zygiskd64                                              # idle, not 
   v2.2 stable (3080) and canary (3120) Vector builds: the bridge handshake
   never completes for a rearmed `system_server` in late-load mode, so
   Vector is left disabled on sunstone.
+  The Debug build (3080) additionally shows `vectord` restarting
+  `system_server` itself on bridge failure (`Failed to inject
+  VectorService into system_server` -> `Restarting system_server...`,
+  ~9 s cycle until it gives up), which is why any sequencing attempt
+  manifests as repeated UI restarts. NeoZygisk/ReZygisk use the same
+  ptrace-rearm model and would hit the same bridge wall.
 - OnyxZygisk is not usable here: its loader path requires zygote to read
   the library under `/data/adb`, which SELinux denies in this environment.
