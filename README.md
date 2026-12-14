@@ -108,5 +108,13 @@ ps -A | grep zygiskd64                                              # idle, not 
   provider-independent (any late-load Zygisk provider hits it) and was
   verified with Vector v2.2. The provider itself (injection, daemon,
   module loading) works.
+  Sequencing experiments on sunstone (2026-12): restarting `system_server`
+  once after `vectord` was already running (manager hook, 55) — `vectord`
+  survives, reconnects, but logs `No response from bridge, retrying...`
+  then `No Vector module reached system_server`; a second restart after
+  the daemon settled gave the identical result. Verified with both the
+  v2.2 stable (3080) and canary (3120) Vector builds: the bridge handshake
+  never completes for a rearmed `system_server` in late-load mode, so
+  Vector is left disabled on sunstone.
 - OnyxZygisk is not usable here: its loader path requires zygote to read
   the library under `/data/adb`, which SELinux denies in this environment.
