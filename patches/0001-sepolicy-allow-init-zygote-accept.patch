@@ -1,0 +1,20 @@
+sunstone: allow init-domain daemon to accept zygote companion socket
+
+In KernelSU LKM late-load mode the NyaZygisk daemon runs in
+u:r:init:s0 instead of u:r:ksu:s0. SELinux then denies its accept()
+on the companion socket (peer zygote), so the daemon spins at ~100%
+CPU logging "Permission denied" and floods logcat. Granting accept
+stops the loop immediately (verified on device, sunstone 5.4).
+Note: this file must not contain semicolons anywhere, comments
+included, because ksud splits sepolicy.rule on semicolons too.
+
+--- a/module/src/sepolicy.rule
++++ b/module/src/sepolicy.rule
+@@ -51,3 +51,7 @@
+ # Allow init and pre-exec children in u:r:init:s0 to send lifecycle datagrams to the
+ # monitor's abstract UNIX datagram socket bound under u:r:init:s0
+ allow init init unix_dgram_socket sendto
++
++# sunstone late-load fix (no semicolons allowed in this file)
++# daemon runs in init domain and must accept the zygote companion socket
++allow init zygote unix_stream_socket accept
